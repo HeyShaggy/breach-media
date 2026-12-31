@@ -1,4 +1,4 @@
-# desi.py: renderer v3 for "Agar GTA 6 India mein hoti" (from the Mummy episode, 31 Dec 2026)
+# desi.py: renderer v4 (New Year special: tv, js, slam, 16 new sounds) for "Agar GTA 6 India mein hoti" (from the Mummy episode, 31 Dec 2026)
 # python3 desi.py SPEC.json OUT [audio]     TEST=1 = quick 540p preview, STILL="t1,t2" = PNG frames only
 # New vs dub.py v2: per-shot source files, native 1440p overlays, sprites from art.py, talking Mummy portrait,
 # phone call, flying chappal, falling cylinder, scoreboard, whip cuts, tabla + tumbi music, shehnai, gunshots.
@@ -60,6 +60,46 @@ def sfx(k, s=0):
     if k == 'cricket': t = q(1.2); return .05 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 28 * t) > 0) * ((t % .6) < .28)
     if k == 'dha': return 1.1 * dha(1)
     if k == 'shehnai': return .20 * shehnai([(75, .34), (74, .20), (72, .30), (71, .22), (68, .95)])
+    if k == 'club':                                  # 128 bpm party loop, 1.9 s
+        n = int(1.9 * SR); o = np.zeros(n); b = 60 / 128
+        def ad(y, t, g=1):
+            a = int(t * SR); L = min(len(y), n - a)
+            if L > 0: o[a:a + L] += y[:L] * g
+        for i in range(5):
+            t = q(.30); ad(sweep(47 + 150 * np.exp(-t * 34)) * np.exp(-t * 9) + .25 * bp(nz(len(t), i), 1500, 6000) * np.exp(-t * 220), i * b, .78)
+            t = q(.10); ad(filt(nz(len(t), 40 + i), 7500, 'high') * np.exp(-t * 34), (i + .5) * b, .20)
+            for z, m in ((.25, 33), (.5, 33), (.75, 36 if i % 2 else 33)): t = q(.11); ad(np.tanh(2.2 * filt(ss.sawtooth(2 * np.pi * mid(m) * t), 420, 'low')) * np.minimum(1, (.11 - t) * 40), (i + z) * b, .34)
+            t = q(.16); ad(filt(sum(ss.sawtooth(2 * np.pi * mid(m) * (1 + d_) * t) for m in ((69, 72, 76) if i % 4 < 2 else (65, 69, 72)) for d_ in (-.004, .004)), [500, 5200], 'bandpass') * np.exp(-t * 15), (i + .5) * b, .085)
+        return o
+    if k == 'engine': t = q(4.2); f = 84 + 15 * t + 2.5 * np.sin(2 * np.pi * 3.1 * t); y = filt(ss.sawtooth(2 * np.pi * np.cumsum(f) / SR) + .7 * ss.sawtooth(2 * np.pi * np.cumsum(f * 1.503) / SR) + .5 * nz(len(t), 3), 1000, 'low'); return .15 * y * np.minimum(1, t * 6)
+    if k == 'skid': t = q(.46); return np.minimum(1, t * 30) * np.minimum(1, (.46 - t) * 14) * (.30 * bp(nz(len(t), 31), 1300, 3600) + .10 * ss.sawtooth(2 * np.pi * np.cumsum(1180 + 160 * np.sin(2 * np.pi * 7 * t)) / SR))
+    if k == 'horn2': t = q(.5); return .16 * np.minimum(1, t * 40) * np.minimum(1, (.5 - t) * 18) * np.tanh(2 * (np.sin(2 * np.pi * 311 * t) + np.sin(2 * np.pi * 392 * t) + .5 * np.sin(2 * np.pi * 622 * t)))
+    if k == 'crash':
+        t = q(1.5); y = .95 * filt(nz(len(t), 61), 5600, 'low') * np.exp(-t * 11) + .45 * bp(nz(len(t), 62), 500, 2600) * np.exp(-t * 4.2) + .75 * sweep(42 + 130 * np.exp(-t * 26)) * np.exp(-t * 6)
+        y += sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * dc) for f, a, dc in ((337, .16, 5), (521, .14, 6), (866, .12, 7), (1343, .09, 9), (2087, .07, 11))); R_ = np.random.RandomState(7)
+        for _ in range(34): a = int((.03 + .9 * R_.rand() ** 1.6) * SR); tt = q(.07); L = min(len(tt), len(y) - a); y[a:a + L] += (.10 * R_.rand() * np.sin(2 * np.pi * (3200 + 5200 * R_.rand()) * tt) * np.exp(-tt * 70))[:L]
+        return y
+    if k == 'creak': t = q(1.25); y = ss.sawtooth(2 * np.pi * np.cumsum(23 + 20 * np.abs(np.sin(2 * np.pi * 1.05 * t))) / SR); return 1.5 * bp(y, 620, 1900) * np.abs(np.sin(2 * np.pi * 1.05 * t)) * .5
+    if k == 'fall': t = q(1.25); return .15 * sweep(1650 * np.exp(-t * 1.25) + 26 * np.sin(2 * np.pi * 7 * t)) * np.minimum(1, t * 18) * np.minimum(1, (1.25 - t) * 12)
+    if k == 'splash':
+        t = q(1.5); y = np.minimum(1, t * 70) * (.85 * bp(nz(len(t), 71), 260, 5200) * np.exp(-t * 4.2) + .5 * filt(nz(len(t), 72), 480, 'low') * np.exp(-t * 7)) + .55 * sweep(52 + 80 * np.exp(-t * 18)) * np.exp(-t * 7); R_ = np.random.RandomState(3)
+        for _ in range(26): a = int((.18 + 1.1 * R_.rand()) * SR); tt = q(.06); f0 = 700 + 1500 * R_.rand(); L = min(len(tt), len(y) - a); y[a:a + L] += (.10 * R_.rand() * sweep(f0 * (1 + 5 * tt)) * np.exp(-tt * 60))[:L]
+        return y
+    if k == 'glub':
+        n = int(1.3 * SR); o = np.zeros(n); R_ = np.random.RandomState(12)
+        for i in range(13): tt = q(.05 + .06 * R_.rand()); a = int((i * .085 + .03 * R_.rand()) * SR); f0 = 190 + 260 * R_.rand(); y = .34 * sweep(f0 * (1 + 9 * tt)) * np.sin(np.pi * np.linspace(0, 1, len(tt))) ** .7; L = min(len(y), n - a); o[a:a + L] += y[:L]
+        return o
+    if k in ('beep', 'beepH'): d_ = .13 if k == 'beep' else .55; t = q(d_); f = 880 if k == 'beep' else 1320; return .26 * np.tanh(1.6 * np.sin(2 * np.pi * f * t)) * np.minimum(1, t * 200) * np.minimum(1, (d_ - t) * 60)
+    if k == 'fw':
+        n = int(1.5 * SR); o = np.zeros(n); R_ = np.random.RandomState(50 + s); t = q(.28); o[:len(t)] += .07 * sweep(900 + 5200 * t) * np.minimum(1, t * 10); a = int(.27 * SR); t = q(1.2); y = .85 * filt(nz(len(t), 80 + s), 1500, 'low') * np.exp(-t * 13) + .5 * sweep(60 + 90 * np.exp(-t * 20)) * np.exp(-t * 9); L = min(len(y), n - a); o[a:a + L] += y[:L]
+        for _ in range(46): a = int((.36 + .95 * R_.rand()) * SR); tt = q(.012); L = min(len(tt), n - a); o[a:a + L] += (.34 * R_.rand() * R_.randn(len(tt)) * np.exp(-tt * 260))[:L]
+        return bp(o, 170, 4200)
+    if k == 'crowd':
+        t = q(2.6); R_ = np.random.RandomState(9); y = np.zeros(len(t))
+        for i in range(16): f = (190 + 260 * R_.rand()) * (1 + .10 * np.sin(2 * np.pi * (.5 + .6 * R_.rand()) * t + 6 * R_.rand())) * (1 + .010 * np.sin(2 * np.pi * 6 * t + i)); y += ss.sawtooth(2 * np.pi * np.cumsum(f) / SR + 6 * R_.rand())
+        y = bp(y, 650, 1250) + .5 * bp(y, 2300, 3100); y = .10 * y / np.abs(y).max() * 4 + .06 * bp(nz(len(t), 90), 900, 4000); return y * np.minimum(1, t * 7) * np.minimum(1, (2.6 - t) * 1.1)
+    if k == 'blower': t = q(.75); f = 392 + 120 * np.minimum(1, t * 7) - 60 * np.clip((t - .5) * 4, 0, 1); return .20 * np.tanh(2.4 * ss.sawtooth(2 * np.pi * np.cumsum(f) / SR)) * (.62 + .38 * np.sign(np.sin(2 * np.pi * 31 * t))) * np.minimum(1, t * 20) * np.minimum(1, (.75 - t) * 10)
+    if k == 'tvoff': t = q(.26); return .20 * sweep(300 + 8500 * np.exp(-t * 24)) * np.exp(-t * 13) + .5 * bp(nz(len(t), 8), 900, 5000) * np.exp(-t * 170)
     raise KeyError(k)
 def load(f, end=None, af=''):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, *(['-t', str(end)] if end else []), '-ac', '1', '-ar', str(SR), '-af', 'highpass=f=95' + (',' + af if af else ''), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(np.float64).copy()
@@ -85,7 +125,11 @@ def sound(out):
         L = min(len(y), n - a)
         if L > 0: b[a:a + L] += y[:L] * g
     for j, s in enumerate(S):
-        for k, at, *g in s.get('sfx', []): add(x, sfx(k, int(at * 100) % 17), T[j] + at, g[0] if g else 1)
+        for k, at, *g in s.get('sfx', []):
+            y = sfx(k, int(at * 100) % 17)
+            if len(g) > 1 and len(y) > g[1] * SR: y = y[:int(g[1] * SR)].copy(); kf = min(len(y), int(.02 * SR)); y[-kf:] *= np.linspace(1, 0, kf)
+            if len(g) > 2: y = bp(y, 380, 3300)                                      # g[2] = 1: played by the TV speaker
+            add(x, y, T[j] + at, g[0] if g else 1)
         if s.get('amb'): a = s['amb']; y = load(a['f'], None, f"atrim=start={a['ss']}:duration={s['d']},asetpts=N/SR/TB"); k = int(.02 * SR); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); add(x, y, T[j], a.get('g', 1))
     st = 60 / E.get('bpm', 116) / 4; R = np.random.RandomState(E.get('seed', 3)); sc = E.get('scale', [60, 61, 64, 65, 67, 68, 70, 72])
     riff = E.get('riff', [7, 7, 6, 7, None, 7, 5, None, 7, 7, 6, 4, None, 5, 4, None]); mut = E.get('mute', []); i = 0
@@ -187,6 +231,15 @@ def overlay(c, j, s, u, t):
             if not ring:
                 for k in range(15): hh = 7 + 62 * lv * abs(math.sin(t * 23 + k * 1.9)) * (1 - abs(k - 7) / 10); src(c, WHT, .92); rr(c, -133 + k * 18.2, 142 - hh / 2, 10, hh, 5); c.fill()
             c.restore()
+    if s.get('slam'):
+        y = s['slam']; a = u - y['at']
+        if a > 0:
+            X, Y = y.get('x', 540), y.get('y', 640); p = eo(a / .12); e = min(1, lvl(t) / .16); src(c, y.get('bg', (.42, .0, .08)), .55 * p); c.rectangle(0, 0, W, WH_); c.fill(); c.save(); c.translate(X, Y)
+            for k in range(16): a0 = k * math.pi / 8 + u * .7; src(c, YEL, .26 * p); c.move_to(0, 0); c.line_to(math.cos(a0) * 1700, math.sin(a0) * 1700); c.line_to(math.cos(a0 + .19) * 1700, math.sin(a0 + .19) * 1700); c.close_path(); c.fill()
+            c.restore(); st = 1.
+            for at_, v_ in y.get('steps', []): st = st + (v_ - st) * back((u - at_) * 7, 1.9) if u >= at_ else st
+            f0 = y.get('from', [868, 295, 210]); z = back(a / .20, 1.5); x1, y1_, h1 = [q0 + (q1 - q0) * z for q0, q1 in zip(f0, (X, Y, y.get('h', 960)))]
+            sprite(c, f'mum_angry_{int(talk(t))}', x1 + 9 * math.sin(t * 71) * e, y1_ + 8 * math.cos(t * 63) * e, h1 * st * (1 + .06 * e), rot=.05 * math.sin(t * 9) * e)
     if s.get('dh'):
         y = s['dh']; e = back((u - y['at']) * 4.2)
         if e > .02 and u < y.get('off', 99): sprite(c, 'dhaniya', y['x'], y['y'] + 7 * math.sin(u * 7), y.get('h', 330) * e, rot=y.get('rot', -.2) + .05 * math.sin(u * 5)); (text(c, y['q'], y['x'] + y.get('qx', 150), y['y'] - 40, 210, YEL, sc=e, rot=.12, shadow=12) if y.get('q') else None)
@@ -206,7 +259,80 @@ def overlay(c, j, s, u, t):
             z = back(b * 5) * (1 - .10 * max(0, 1 - abs(b - y['press']) * 14)); on = b > y['press']; c.save(); c.translate(540, 1170); c.scale(z, z); rr(c, -400, -88 + 14, 800, 176, 88); src(c, INK, .85); c.fill(); rr(c, -400, -88, 800, 176, 88); src(c, INK); c.set_line_width(24); c.stroke_preserve(); src(c, tuple(y['col']) if not on else (.13, .72, .36)); c.fill(); text(c, 'SHABAASH!' if on else y['text'], 0, 0, 104, WHT, 0, maxw=700); c.restore()
             if on and b - y['press'] < .5: q_ = (b - y['press']) / .5; src(c, WHT, .8 * (1 - q_)); c.set_line_width(12 * (1 - q_) + 1); rr(c, 140 - 90 * q_, 1082 - 60 * q_, 800 + 180 * q_, 176 + 120 * q_, 88 + 60 * q_); c.stroke()
     if s.get('face'):
-        y = s['face']; face(c, t, y.get('x', 930), y.get('y', 158), y.get('h', 226), y.get('mood', 'angry'), 1 if y.get('on') else (u - y.get('at', 0)) * 6)
+        y = s['face']; face(c, t, y.get('x', 930), y.get('y', 158), y.get('h', 226), 'angry' if y.get('turn') and u >= y['turn'] else y.get('mood', 'angry'), 1 if y.get('on') else (u - y.get('at', 0)) * 6)
+# ---- our own picture on the TV set in Jason's living room (Part 3, 0-240 s: the camera never moves)
+TVW, TVH = 1024, 576; TVQ = np.float32([[640, 606], [1189, 611], [1189, 931], [640, 903]]); _tv = {}
+def tvpic(v, y):
+    """v = seconds since the TV scene began. y: n3 (time of '3'), step, hny, off"""
+    sf = C.ImageSurface(C.FORMAT_RGB24, TVW, TVH); c = C.Context(sf); g = C.LinearGradient(0, 0, 0, TVH); g.add_color_stop_rgb(0, .05, .03, .24); g.add_color_stop_rgb(.65, .30, .06, .42); g.add_color_stop_rgb(1, .75, .22, .36); c.set_source(g); c.paint(); R = np.random.RandomState(4)
+    h_ = y['hny']; w = v - h_
+    for _ in range(60): a, b, r = R.rand(3); src(c, WHT, .25 + .6 * r * abs(math.sin(v * 3 + a * 40))); c.arc(a * TVW, b * TVH * .6, 1 + 1.8 * r, 0, 7); c.fill()
+    if w >= 0:                                          # fireworks behind the text
+        for k in range(16):
+            r0 = np.random.RandomState(100 + k); at = k * .20 - .06; a = w - at
+            if not 0 <= a < 1.5: continue
+            X, Y = 90 + r0.rand() * (TVW - 180), 60 + r0.rand() * 270; col = ((1, .85, .3), (1, .35, .6), (.35, .9, 1), (.5, 1, .5), (1, .6, .2))[k % 5]; rad = (150 + 110 * r0.rand()) * (1 - math.exp(-a * 4.2)); al = clamp(1.5 - a) ** 1.3
+            c.set_line_cap(C.LINE_CAP_ROUND)
+            for i in range(30):
+                an = i * math.pi / 15 + r0.rand() * .1; rr_ = rad * (.72 + .28 * r0.rand()); dx, dy = math.cos(an), math.sin(an); g_ = 60 * a * a; src(c, col, .95 * al); c.set_line_width(5.5); c.move_to(X + dx * rr_ * .62, Y + dy * rr_ * .62 + g_ * .8); c.line_to(X + dx * rr_, Y + dy * rr_ + g_); c.stroke(); src(c, WHT, al); c.arc(X + dx * rr_, Y + dy * rr_ + g_, 4.2, 0, 7); c.fill()
+    x_ = -10; R = np.random.RandomState(8)
+    while x_ < TVW:                                     # skyline
+        bw, bh = 46 + R.rand() * 62, 60 + R.rand() * 150; src(c, (.045, .02, .12)); c.rectangle(x_, TVH - bh, bw + 1, bh); c.fill()
+        for i in range(int(bw // 15)):
+            for k in range(int(bh // 19)):
+                if R.rand() < .5: src(c, (1, .82, .42), .85); c.rectangle(x_ + 6 + i * 15, TVH - bh + 9 + k * 19, 7, 9); c.fill()
+        x_ += bw
+    if w < 0:
+        k = int(clamp((v - y['n3']) // y['step'], 0, 2)); a = (v - y['n3']) - k * y['step']; p = clamp(a / y['step']); src(c, (.04, .01, .12), .55); c.arc(TVW / 2, 300, 205, 0, 7); c.fill(); c.set_line_width(22); src(c, WHT, .22); c.arc(TVW / 2, 300, 205, 0, 7); c.stroke(); src(c, YEL); c.arc(TVW / 2, 300, 205, -math.pi / 2, -math.pi / 2 + 2 * math.pi * (1 - p)); c.stroke()
+        text(c, str(3 - k), TVW / 2, 300, 330, YEL, 26, sc=1 + .55 * max(0, 1 - a * 7), grad=((1, .98, .66), (1, .62, .08))); text(c, 'NEW YEAR COUNTDOWN', TVW / 2, 50, 58, WHT, 10)
+    else:
+        z = back(w * 4.5, 2.4); text(c, 'HAPPY NEW YEAR', TVW / 2, 140, 122, WHT, 22, sc=z, shadow=8, maxw=940); text(c, '2027', TVW / 2, 376, 288, YEL, 30, sc=back((w - .10) * 4.5, 2.4) * (1 + .03 * math.sin(w * 13)), shadow=12, grad=((1, .98, .66), (1, .60, .06)))
+        for i in range(70): r0 = np.random.RandomState(300 + i).rand(5); yy = (r0[1] * 700 - 640 + w * (170 + 190 * r0[2])); c.save(); c.translate(r0[0] * TVW + 22 * math.sin(w * 4 + i), yy); c.rotate(w * 5 * (r0[3] - .5) + i); src(c, ((1, .85, .2), (1, .25, .6), (.3, .9, 1), (.4, 1, .5))[i % 4]); c.rectangle(-7, -4, 14, 8); c.fill(); c.restore()
+        if w < .16: src(c, WHT, .9 * (1 - w / .16)); c.paint()
+    rr(c, 26, 24, 122, 48, 10); src(c, (.92, .08, .12)); c.fill(); text(c, 'LIVE', 87, 48, 40, WHT, 0); sf.flush()
+    return np.frombuffer(bytes(sf.get_data()), np.uint8).reshape(TVH, TVW, 4)[:, :, 2::-1].copy()
+def tvmask():
+    if 'm' not in _tv:
+        sd = np.load(f'{HERE}/tmp/sd.npy'); p = np.zeros((1080, 1920), np.uint8); cv2.fillConvexPoly(p, np.int32(np.round(TVQ + [[-1, -1], [1, -1], [1, 2], [-1, 2]])), 255); on = ((sd > 9) * 255).astype(np.uint8); on = cv2.morphologyEx(on, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); _tv['m'] = cv2.GaussianBlur((np.minimum(p, on) / 255).astype(np.float32), (0, 0), .8)
+        j = np.zeros((1080, 1920), np.float32); cv2.fillPoly(j, [np.int32([[0, 262], [70, 262], [150, 276], [215, 306], [280, 352], [335, 408], [380, 478], [408, 545], [430, 610], [430, 668], [402, 690], [386, 716], [384, 770], [366, 806], [366, 872], [352, 940], [326, 992], [290, 1012], [298, 1080], [0, 1080]])], 1.); _tv['j'] = cv2.GaussianBlur(j, (0, 0), 7)
+    return _tv['m'], _tv['j']
+def jshift(x, dx):                                     # slide Jason closer to the TV so both fit a phone screen
+    _, j = tvmask(); a = np.zeros_like(j); a[:, dx:] = j[:, :-dx]; y = np.zeros_like(x); y[:, dx:] = x[:, :-dx]; a = a[:, :, None]; return (x * (1 - a) + y * a + .5).astype(np.uint8)
+def props(g, M, y, v):                                 # Jason's party hat and paper blower, drawn in source pixels
+    xr = min(PW, max(8, int(860 * M[0, 0] + M[0, 2]))); sf = C.ImageSurface(C.FORMAT_ARGB32, xr, GH); c = C.Context(sf); c.translate(M[0, 2], M[1, 2]); c.scale(M[0, 0], M[1, 1]); c.set_line_join(C.LINE_JOIN_ROUND); c.set_line_cap(C.LINE_CAP_ROUND)
+    ex = 0.
+    for a0, ln in y.get('blow', []):
+        a = v - a0
+        if a >= 0: ex = max(ex, min(eo(a / .13), clamp((ln - a) / .16)))
+    # hat
+    bx, by, tx, ty = 352, 300, 392, 84; c.save(); c.translate(bx, by); c.rotate(-.035 * ex + .012 * math.sin(v * 5)); c.translate(-bx, -by)
+    L_, R_ = (264, 268), (446, 326); path = lambda: (c.move_to(*L_), c.line_to(tx, ty), c.line_to(*R_), c.curve_to(R_[0] - 30, R_[1] + 34, L_[0] + 40, L_[1] + 36, *L_), c.close_path())
+    path(); src(c, INK); c.set_line_width(15); c.stroke_preserve(); src(c, (.93, .16, .50)); c.fill(); c.save(); path(); c.clip()
+    for k in range(7):
+        yy = 96 + k * 46; src(c, (YEL, (.25, .82, .95))[k % 2]); c.set_line_width(17); c.move_to(180, yy - 40); c.line_to(540, yy + 60); c.stroke()
+    lg = C.LinearGradient(264, 0, 446, 0); lg.add_color_stop_rgba(0, 0, 0, 0, .10); lg.add_color_stop_rgba(.45, 1, 1, 1, .12); lg.add_color_stop_rgba(1, .05, 0, .1, .52); c.set_source(lg); c.paint(); c.restore()
+    for k in range(11): q_ = k / 10; X = L_[0] + (R_[0] - L_[0]) * q_; Y = L_[1] + (R_[1] - L_[1]) * q_ + 27 * math.sin(math.pi * q_); src(c, INK); c.arc(X, Y, 15.5, 0, 7); c.fill()
+    for k in range(11): q_ = k / 10; X = L_[0] + (R_[0] - L_[0]) * q_; Y = L_[1] + (R_[1] - L_[1]) * q_ + 27 * math.sin(math.pi * q_); src(c, (.97 - .25 * q_, .95 - .27 * q_, 1 - .22 * q_)); c.arc(X, Y, 11.5, 0, 7); c.fill()
+    src(c, INK); c.arc(tx, ty, 32, 0, 7); c.fill(); src(c, YEL); c.arc(tx, ty, 26, 0, 7); c.fill(); src(c, WHT, .55); c.arc(tx - 8, ty - 9, 8, 0, 7); c.fill(); c.restore()
+    # blower, behind his cheek
+    c.push_group(); mx, my = 556, 846; an = -.13 - .05 * ex; c.save(); c.translate(mx, my); c.rotate(an); Ln = 26 + 158 * ex; w_ = 19
+    rr_ = 17 * (1 - ex) + 7; src(c, INK); c.set_line_width(w_ + 9); c.move_to(20, 0); c.line_to(Ln, 0); c.stroke(); c.arc(Ln, -rr_, rr_ + w_ / 2 + 4, 0, 7); c.fill()
+    n_ = int(Ln // 13) + 1
+    for k in range(n_): src(c, ((1, .25, .55), WHT, (.25, .82, .95), YEL)[k % 4]); c.rectangle(20 + k * 13 - 1, -w_ / 2, min(14, max(0, Ln - 19 - k * 13)), w_); c.fill()
+    for k in range(5): src(c, ((1, .25, .55), WHT, (.25, .82, .95), YEL, (1, .25, .55))[k]); c.arc(Ln, -rr_, (rr_ + w_ / 2) * (1 - k * .2), 0, 7); c.fill()
+    src(c, INK); c.set_line_width(19); c.move_to(-8, 0); c.line_to(20, 0); c.stroke(); src(c, YEL); c.set_line_width(11); c.move_to(-8, 0); c.line_to(20, 0); c.stroke(); c.restore(); c.pop_group_to_source()
+    if 'jm' not in _tv: j_ = np.zeros_like(_tv['j']); j_[:, 205:] = _tv['j'][:, :-205]; _tv['jm'] = j_
+    j_ = (255 * (1 - cv2.warpAffine(_tv['jm'], M, (xr, GH), flags=cv2.INTER_LINEAR)) + .5).astype(np.uint8); st_ = C.ImageSurface.format_stride_for_width(C.FORMAT_A8, xr); b_ = np.zeros((GH, st_), np.uint8); b_[:, :xr] = j_; ms = C.ImageSurface.create_for_data(bytearray(b_.tobytes()), C.FORMAT_A8, xr, GH, st_); c.identity_matrix(); c.mask_surface(ms, 0, 0); sf.flush()
+    p = np.frombuffer(bytes(sf.get_data()), np.uint8).reshape(GH, -1, 4)[:, :xr].astype(np.float32); dk = y.get('dark'); dm = .80 if not dk or v < dk else .34; o = g.copy(); o[:, :xr] = np.clip(g[:, :xr].astype(np.float32) * (1 - p[:, :, 3:] / 255) + p[:, :, 2::-1] * dm + .5, 0, 255).astype(np.uint8); return o
+def tvcomp(g, M, y, u):
+    v = u + y.get('u0', 0); m, _ = tvmask(); off = y.get('off'); m = cv2.warpAffine(m, M, (PW, GH), flags=cv2.INTER_LINEAR)[:, :, None]; pic = tvpic(min(v, off) if off is not None else v, y)
+    if off is not None and v >= off:
+        a = (v - off) / .16; q_ = np.full_like(pic, 7)
+        if a < 1: hh = max(3, int(TVH * (1 - eo(a * 1.5)))); ww = TVW if a < .6 else max(6, int(TVW * (1 - (a - .6) / .4))); z = cv2.resize(pic, (ww, hh), interpolation=cv2.INTER_AREA); z = np.clip(z.astype(np.int16) + int(190 * min(1, a * 2)), 0, 255).astype(np.uint8); y0, x0 = (TVH - hh) // 2, (TVW - ww) // 2; q_[y0:y0 + hh, x0:x0 + ww] = z
+        pic = q_
+    H_ = np.vstack([M, [0, 0, 1]]).astype(np.float64) @ cv2.getPerspectiveTransform(np.float32([[0, 0], [TVW, 0], [TVW, TVH], [0, TVH]]), TVQ).astype(np.float64); t_ = cv2.warpPerspective(pic, H_, (PW, GH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    sm = cv2.resize((t_ * m).astype(np.uint8), (PW // 12, GH // 12), interpolation=cv2.INTER_AREA); gl = cv2.resize(cv2.GaussianBlur(sm, (0, 0), 11 * K), (PW, GH), interpolation=cv2.INTER_LINEAR); dk = y.get('dark')
+    b = g.astype(np.float32) * (1 if not dk or v < dk else max(.30, 1 - .70 * (v - dk) / .05)); b = 255 - (255 - b) * (1 - .55 * gl.astype(np.float32) / 255); o = np.clip(b * (1 - m) + t_ * m, 0, 255).astype(np.uint8); return props(o, M, y, v) if y.get('hat') else o
 def decode(s, n, off=0):
     sp = s.get('spd', 1); base = float(s['f'].rsplit('_', 1)[1].split('.')[0]); fr = s.get('freeze'); a = s['t'] + off - base
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{max(0, a):.4f}', '-i', f"{HERE}/{s['f']}", '-vf', f'setpts=(PTS-STARTPTS)/{sp},fps={FPS},scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=1 << 24); x = None; hold = int((fr or 0) * FPS)
@@ -228,14 +354,15 @@ def frames():
     for j, s in enumerate(S):
         n = int(round(T[j + 1] * FPS)) - int(round(T[j] * FPS)); want = [i for i in range(n) if any(abs((int(round(T[j] * FPS)) + i) / FPS - q_) < .5 / FPS for q_ in STILL)] if STILL else None
         if STILL and not want: continue
-        z0, z1 = s.get('z', [1, 1.05]); cx = s['cx'] if isinstance(s['cx'], list) else [s['cx']] * 2; cy = s.get('cy', .5); y1 = s.get('y1', 1.) * 1080; LUT = grade(s)
+        z0, z1 = s.get('z', [1, 1.05]); cx = s['cx'] if isinstance(s['cx'], list) else [s['cx']] * 2; cy = s.get('cy', .5); yt_ = s.get('y0', 0.) * 1080; y1 = s.get('y1', 1.) * 1080 - yt_; LUT = grade(s)
         sa = s.get('sat', E.get('sat', 1.16)); SM = np.float32(np.eye(3) * sa + (1 - sa) * np.tile(_l, (3, 1)))
         for i, x in enumerate(decode(s, n)):
             if want is not None and i not in want: continue
+            if s.get('js'): x = jshift(x, s['js'])
             u = i / FPS; t = T[j] + u; a = i / max(1, n - 1); z = z0 + (z1 - z0) * (eo(a) if s.get('ease') else a)
             for h in s.get('hit', []):
                 if u >= h: z *= 1 + .20 * max(0, 1 - (u - h) * 3.4)
-            h0 = y1 / z; w0 = h0 * W / WH_; x0 = float(np.clip((cx[0] + (cx[1] - cx[0]) * a) * 1920 - w0 / 2, 0, 1920 - w0)); y0 = (y1 - h0) * cy; bl = 0
+            h0 = y1 / z; w0 = h0 * W / WH_; x0 = float(np.clip((cx[0] + (cx[1] - cx[0]) * a) * 1920 - w0 / 2, 0, 1920 - w0)); y0 = yt_ + (y1 - h0) * cy; bl = 0
             for h in s.get('hit', []) + s.get('shake', []):
                 if 0 <= u - h < .38: f_ = 1 - (u - h) / .38; x0 += math.sin((u - h) * 95) * w0 * .022 * f_; y0 += math.cos((u - h) * 83) * h0 * .014 * f_
             for k, dr in ((s.get('in'), 1), (s.get('out'), -1)):
@@ -244,6 +371,7 @@ def frames():
                     if p < 1: x0 += k * dr * w0 * .55 * (1 - p) ** 2; bl = max(bl, int(150 * K * (1 - p)))
             M = np.float32([[PW / w0, 0, -x0 * PW / w0], [0, GH / h0, -y0 * GH / h0]])
             g = cv2.warpAffine(x, M, (PW, GH), flags=cv2.INTER_LANCZOS4 if h0 < GH else cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT_101)
+            if s.get('tv'): g = tvcomp(g, M, s['tv'], u)
             if s.get('blur') and u < s['blur']: g = cv2.GaussianBlur(g, (0, 0), max(.4, 26 * K * (1 - u / s['blur']) ** 1.5))
             if s.get('soft'): g = cv2.GaussianBlur(g, (0, 0), s['soft'] * K)
             if bl > 1: g = cv2.blur(g, (bl | 1, 1))
