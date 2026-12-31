@@ -1,0 +1,87 @@
+{
+ "m1": {
+  "f": "/home/claude/mum/vo/m1_r1.wav",
+  "b": 2.34,
+  "tempo": 1.06,
+  "gap": 0.1
+ },
+ "m2a": {
+  "f": "/home/claude/mum/vo/m2a_q.wav",
+  "b": 1.9,
+  "tempo": 1.18,
+  "gap": 0.1
+ },
+ "m2b": {
+  "f": "/home/claude/mum/vo/m2b_r1.wav",
+  "b": 1.62,
+  "gap": 0.14,
+  "tempo": 1.05
+ },
+ "m3a": {
+  "f": "/home/claude/mum/vo/m3a_q.wav",
+  "b": 1.84,
+  "tempo": 1.16
+ },
+ "m3b": {
+  "f": "/home/claude/mum/vo/m3b_s.wav",
+  "b": 2.92,
+  "tempo": 1.2
+ },
+ "m4a": {
+  "f": "/home/claude/mum/vo/m4a_pc.wav",
+  "b": 1.1,
+  "tempo": 1.08
+ },
+ "m4b": {
+  "f": "/home/claude/mum/vo/m4b_q.wav",
+  "b": 3.0,
+  "tempo": 1.18
+ },
+ "j1": {
+  "f": "/home/claude/mum/vo/j1_z.wav",
+  "b": 1.88,
+  "tempo": 1.1,
+  "gap": 0.12
+ },
+ "m5a": {
+  "f": "/home/claude/mum/vo/m5a_r.wav",
+  "b": 2.58,
+  "tempo": 1.16,
+  "gap": 0.14
+ },
+ "j2": {
+  "f": "/home/claude/mum/vo/j2_y.wav",
+  "b": 2.18,
+  "tempo": 1.12,
+  "gap": 0.12
+ },
+ "m5b": {
+  "f": "/home/claude/mum/vo/m5b_q.wav",
+  "b": 1.3,
+  "tempo": 1.05
+ },
+ "m6a": {
+  "f": "/home/claude/mum/vo/m6a_q.wav",
+  "b": 1.08
+ },
+ "m6b": {
+  "f": "/home/claude/mum/vo/m6b_p2.wav",
+  "b": 1.08
+ },
+ "m7a": {
+  "f": "/home/claude/mum/vo/m7a_s.wav",
+  "b": 2.34,
+  "tempo": 1.2,
+  "gap": 0.12
+ },
+ "m7y": {
+  "f": "/home/claude/mum/vo/m7y_s.wav",
+  "b": 1.4,
+  "tempo": 1.12
+ },
+ "m7i": {
+  "f": "/home/claude/mum/vo/m7i_s.wav",
+  "b": 0.9,
+  "tempo": 1.0
+ }
+}
